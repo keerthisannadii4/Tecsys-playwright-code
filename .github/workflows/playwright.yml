@@ -5,6 +5,22 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      test_file:
+        description: 'Select test file or folder to run'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - tests/api/booking-crud.spec.ts
+          - tests/ui/login.spec.ts
+      custom_spec:
+        description: 'Or enter a custom file path / @tag (overrides dropdown)'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   test:
@@ -20,7 +36,17 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
       - name: Run Playwright tests
-        run: npx playwright test
+        env:
+          SELECTED_FILE: ${{ inputs.test_file }}
+          CUSTOM_SPEC: ${{ inputs.custom_spec }}
+        run: |
+          if [ -n "$CUSTOM_SPEC" ]; then
+            npx playwright test "$CUSTOM_SPEC"
+          elif [ "$SELECTED_FILE" != "all" ]; then
+            npx playwright test "$SELECTED_FILE"
+          else
+            npx playwright test
+          fi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
