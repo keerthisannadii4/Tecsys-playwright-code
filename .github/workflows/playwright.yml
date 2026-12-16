@@ -39,15 +39,17 @@ jobs:
         env:
           SELECTED_FILE: ${{ inputs.test_file }}
           CUSTOM_SPEC: ${{ inputs.custom_spec }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-report/results.json
         run: |
           if [ -n "$CUSTOM_SPEC" ]; then
-            npx playwright test "$CUSTOM_SPEC"
+            npx playwright test "$CUSTOM_SPEC" --reporter=html,json
           elif [ "$SELECTED_FILE" != "all" ]; then
-            npx playwright test "$SELECTED_FILE"
+            npx playwright test "$SELECTED_FILE" --reporter=html,json
           else
-            npx playwright test
+            npx playwright test --reporter=html,json
           fi
-      - uses: actions/upload-artifact@v4
+      - name: Upload Playwright Report & JSON Results
+        uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
