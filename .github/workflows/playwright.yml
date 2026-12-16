@@ -14,8 +14,8 @@ on:
         type: choice
         options:
           - all
-          - tests/api/booking-crud.spec.ts
-          - tests/ui/login.spec.ts
+          - tests/saucedemo-login.spec.ts
+          - tests/tecsys-forms.spec.ts
       custom_spec:
         description: 'Or enter a custom file path / @tag (overrides dropdown)'
         required: false
